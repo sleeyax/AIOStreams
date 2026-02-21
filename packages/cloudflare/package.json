@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "wrangler dev",
     "preview": "wrangler dev --remote",
-    "deploy": "wrangler deploy",
+    "deploy": "wrangler secret bulk .dev.vars.production && wrangler deploy",
     "cf-typegen": "wrangler types"
   },
   "dependencies": {
