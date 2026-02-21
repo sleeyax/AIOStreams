@@ -41,11 +41,7 @@
     }
   ],
 
-  // Environment variables passed to the Worker (not the container).
-  // Container env vars are set in the AIOStreamsServer class.
-  // Use `wrangler secret put <NAME>` for sensitive values.
-  "vars": {
-    "SERVER_PORT": "3000",
-    "BASE_URL": "http://localhost:8787"
+  "observability": {
+    "enabled": true,
   }
 }
