@@ -507,6 +507,10 @@ export const Env = cleanEnv(process.env, {
     default: false,
     desc: 'Alternate design for the frontend.',
   }),
+  SERVE_FRONTEND: bool({
+    default: true,
+    desc: 'Whether the server should serve the frontend static files. Set to false when the frontend is served separately (e.g. Cloudflare Workers).',
+  }),
   SECRET_KEY: secretKey({
     desc: 'Secret key for the addon, used for encryption and must be 64 characters of hex',
     example: 'Generate using: openssl rand -hex 32',

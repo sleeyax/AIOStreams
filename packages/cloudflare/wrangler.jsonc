@@ -1,0 +1,51 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "aiostreams",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-02-20",
+  "compatibility_flags": ["nodejs_compat"],
+
+  // Static frontend assets from the Next.js export
+  "assets": {
+    "directory": "../frontend/out",
+    "binding": "ASSETS",
+    "html_handling": "auto-trailing-slash",
+    "not_found_handling": "single-page-application",
+    "run_worker_first": true
+  },
+
+  // Container running the Express server (core + server packages)
+  "containers": [
+    {
+      "class_name": "AIOStreamsServer",
+      "image": "./container/Dockerfile",
+      "image_build_context": "../..",
+      "max_instances": 5,
+      "instance_type": "standard-1"
+    }
+  ],
+
+  "durable_objects": {
+    "bindings": [
+      {
+        "name": "SERVER",
+        "class_name": "AIOStreamsServer"
+      }
+    ]
+  },
+
+  "migrations": [
+    {
+      "tag": "v1",
+      "new_sqlite_classes": ["AIOStreamsServer"]
+    }
+  ],
+
+  // Environment variables passed to the Worker (not the container).
+  // Container env vars are set in the AIOStreamsServer class.
+  // Use `wrangler secret put <NAME>` for sensitive values.
+  "vars": {
+    "SERVER_PORT": "3000",
+    "BASE_URL": "http://localhost:8787"
+  }
+}

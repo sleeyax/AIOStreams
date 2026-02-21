@@ -119,7 +119,8 @@ stremioRouter.use(corsMiddleware);
 stremioRouter.use('/manifest.json', manifest);
 stremioRouter.use('/stream', stream);
 stremioRouter.use('/configure', configure);
-stremioRouter.use('/configure.txt', (req, res) => {
+stremioRouter.use('/configure.txt', (req, res, next) => {
+  if (!Env.SERVE_FRONTEND) return next();
   res.sendFile(path.join(frontendRoot, 'index.txt'));
 });
 
@@ -132,7 +133,8 @@ stremioAuthRouter.use(userDataMiddleware);
 stremioAuthRouter.use('/manifest.json', manifest);
 stremioAuthRouter.use('/stream', stream);
 stremioAuthRouter.use('/configure', configure);
-stremioAuthRouter.use('/configure.txt', staticRateLimiter, (req, res) => {
+stremioAuthRouter.use('/configure.txt', staticRateLimiter, (req, res, next) => {
+  if (!Env.SERVE_FRONTEND) return next();
   res.sendFile(path.join(frontendRoot, 'index.txt'));
 });
 stremioAuthRouter.use('/meta', meta);
@@ -166,41 +168,43 @@ builtinsRouter.use('/easynews', easynews);
 builtinsRouter.use('/library', library);
 app.use('/builtins', builtinsRouter);
 
-app.get('/logo.png', staticRateLimiter, (req, res, next) => {
-  const filePath = path.resolve(
-    frontendRoot,
-    Env.ALTERNATE_DESIGN ? 'logo_alt.png' : 'logo.png'
-  );
-  if (filePath.startsWith(frontendRoot) && fs.existsSync(filePath)) {
-    res.sendFile(filePath);
-    return;
-  }
-  next();
-});
-app.get(
-  [
-    '/_next/*any',
-    '/assets/*any',
-    '/favicon.ico',
-    '/manifest.json',
-    '/web-app-manifest-192x192.png',
-    '/web-app-manifest-512x512.png',
-    '/apple-icon.png',
-    '/mini-nightly-white.png',
-    '/mini-stable-white.png',
-    '/icon0.svg',
-    '/icon1.png',
-  ],
-  staticRateLimiter,
-  (req, res, next) => {
-    const filePath = path.resolve(frontendRoot, req.path.replace(/^\//, ''));
+if (Env.SERVE_FRONTEND) {
+  app.get('/logo.png', staticRateLimiter, (req, res, next) => {
+    const filePath = path.resolve(
+      frontendRoot,
+      Env.ALTERNATE_DESIGN ? 'logo_alt.png' : 'logo.png'
+    );
     if (filePath.startsWith(frontendRoot) && fs.existsSync(filePath)) {
       res.sendFile(filePath);
       return;
     }
     next();
-  }
-);
+  });
+  app.get(
+    [
+      '/_next/*any',
+      '/assets/*any',
+      '/favicon.ico',
+      '/manifest.json',
+      '/web-app-manifest-192x192.png',
+      '/web-app-manifest-512x512.png',
+      '/apple-icon.png',
+      '/mini-nightly-white.png',
+      '/mini-stable-white.png',
+      '/icon0.svg',
+      '/icon1.png',
+    ],
+    staticRateLimiter,
+    (req, res, next) => {
+      const filePath = path.resolve(frontendRoot, req.path.replace(/^\//, ''));
+      if (filePath.startsWith(frontendRoot) && fs.existsSync(filePath)) {
+        res.sendFile(filePath);
+        return;
+      }
+      next();
+    }
+  );
+}
 
 app.get('/static/*any', corsMiddleware, (req, res, next) => {
   const filePath = path.resolve(
@@ -215,9 +219,11 @@ app.get('/static/*any', corsMiddleware, (req, res, next) => {
   next();
 });
 
-app.get('/oauth/callback/gdrive', (req, res) => {
-  res.sendFile(path.join(frontendRoot, 'oauth/callback/gdrive.html'));
-});
+if (Env.SERVE_FRONTEND) {
+  app.get('/oauth/callback/gdrive', (req, res) => {
+    res.sendFile(path.join(frontendRoot, 'oauth/callback/gdrive.html'));
+  });
+}
 app.get('/', (req, res) => {
   res.redirect('/stremio/configure');
 });

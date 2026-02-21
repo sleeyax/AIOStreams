@@ -6,5 +6,6 @@ out/
 next-env.d.ts
 .wrangler/
 .env
+.dev.vars
 metadata.json
 data/
